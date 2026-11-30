@@ -2,11 +2,13 @@ import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
-import Script from "next/script";
 import { getPublishedProjectsForStatic, getPublishedProject } from "../../../lib/content";
 import pageMetadata, { siteMeta } from "../../../lib/seo";
 import { generateSoftwareApplicationSchema, generateBreadcrumbSchema } from "../../../lib/structured-data";
 import type { Metadata } from 'next';
+
+// Serve from the CDN cache (ISR) instead of rendering on every crawl.
+export const revalidate = 300;
 
 export async function generateStaticParams() {
   const { items: projects } = await getPublishedProjectsForStatic();
@@ -93,11 +95,9 @@ export default async function ProjectDetailPage({ params }) {
           {project.project_url && <a className="button button-primary" href={project.project_url} target="_blank" rel="noreferrer">Visit project <ArrowUpRight size={15} aria-hidden="true" /></a>}
           {project.source_url && <a className="text-link" href={project.source_url} target="_blank" rel="noreferrer">View source <ArrowUpRight size={15} aria-hidden="true" /></a>}
         </div>
-        <Script
-          id="project-schema"
+        <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify([jsonLd, breadcrumbs]).replace(/</g, "\\u003c") }}
-          strategy="lazyOnload"
         />
       </article>
     </main>

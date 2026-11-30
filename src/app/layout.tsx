@@ -3,7 +3,6 @@ import "./globals.css";
 import { ThemeProvider } from "next-themes";
 import SiteHeader from "../components/site-header";
 import SiteFooter from "../components/site-footer";
-import Script from "next/script";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -49,21 +48,6 @@ const websiteJsonLd = {
   name: "Manoj Gowda",
   url: siteUrl,
   publisher: { "@type": "Person", name: "Manoj Gowda", url: siteUrl },
-  potentialAction: {
-    "@type": "SearchAction",
-    target: { "@type": "EntryPoint", urlTemplate: `${siteUrl}/blog?q={search_term_string}` },
-    "query-input": "required name=search_term_string",
-  },
-};
-
-const webPageJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "WebPage",
-  name: "Manoj Gowda — Developer, builder, curious human",
-  description: "The personal website of Manoj Gowda — a collection of projects, writing, and ideas about building for the web.",
-  url: siteUrl,
-  publisher: { "@type": "Person", name: "Manoj Gowda", url: siteUrl },
-  author: { "@type": "Person", name: "Manoj Gowda", url: siteUrl },
 };
 
 export const metadata = {
@@ -74,7 +58,9 @@ export const metadata = {
   },
   description:
     "The personal website of Manoj Gowda — a collection of projects, writing, and ideas about building for the web.",
-  alternates: { canonical: "/" },
+  // No site-wide canonical here: every indexable page sets its own via
+  // pageMetadata(). A root canonical of "/" would be inherited by any page
+  // that forgets one and tell Google it is a duplicate of the homepage.
   icons: {
     icon: [{ url: logoUrl, type: "image/svg+xml" }],
     shortcut: [logoUrl],
@@ -125,16 +111,15 @@ export const metadata = {
 };
 
 export default function RootLayout({ children }) {
-  const schemas = [personJsonLd, websiteJsonLd, webPageJsonLd];
+  const schemas = [personJsonLd, websiteJsonLd];
 
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <Script
-          id="structured-data"
+        {/* Native <script>, not next/script: JSON-LD must be in the initial HTML. */}
+        <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(schemas).replace(/</g, "\\u003c") }}
-          strategy="lazyOnload"
         />
       </head>
       <body className={`${geistSans.variable} ${geistMono.variable}`}>

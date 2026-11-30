@@ -79,9 +79,14 @@ const technologies = [
   "Redis", "DynamoDB", "Prisma", "Tailwind CSS", "GitHub Actions",
 ];
 
+// Serve from the CDN cache (ISR) and pick up new projects/posts every 5 minutes.
+export const revalidate = 300;
+
 export async function generateMetadata() {
+  // No `title` here: the root layout's title.template does not apply to a page in
+  // the same segment, so "Home" rendered as a bare <title>Home</title>. Omitting it
+  // falls back to the full site title ("Manoj Gowda — …").
   return pageMetadata({
-    title: "Home",
     description: descriptions.homepage[0],
     path: "/",
     keywords: keywords.primary,

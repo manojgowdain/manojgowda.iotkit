@@ -155,6 +155,10 @@ export async function saveContent(formData) {
   revalidatePath("/");
   revalidatePath("/projects");
   revalidatePath("/blog");
+  // Detail pages and the sitemap are cached (ISR) too; refresh them on edit.
+  revalidatePath("/projects/[slug]", "page");
+  revalidatePath("/blog/[slug]", "page");
+  revalidatePath("/sitemap.xml");
   redirect("/admin");
 }
 
@@ -172,5 +176,9 @@ export async function deleteContent(formData) {
   revalidatePath("/");
   revalidatePath("/projects");
   revalidatePath("/blog");
+  // Detail pages and the sitemap are cached (ISR) too; refresh them on edit.
+  revalidatePath("/projects/[slug]", "page");
+  revalidatePath("/blog/[slug]", "page");
+  revalidatePath("/sitemap.xml");
   redirect("/admin");
 }

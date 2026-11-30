@@ -2,11 +2,13 @@ import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
-import Script from "next/script";
 import { getPublishedPostsForStatic, getPublishedPost } from "../../../lib/content";
 import pageMetadata, { siteMeta } from "../../../lib/seo";
 import { generateBlogPostingSchema, generateBreadcrumbSchema } from "../../../lib/structured-data";
 import type { Metadata } from 'next';
+
+// Serve from the CDN cache (ISR) instead of rendering on every crawl.
+export const revalidate = 300;
 
 export async function generateStaticParams() {
   const { items: posts } = await getPublishedPostsForStatic();
@@ -92,11 +94,9 @@ export default async function BlogPostPage({ params }) {
           </ul>
         )}
         <div className="article-body">{post.body}</div>
-        <Script
-          id="blog-post-schema"
+        <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify([jsonLd, breadcrumbs]).replace(/</g, "\\u003c") }}
-          strategy="lazyOnload"
         />
       </article>
     </main>

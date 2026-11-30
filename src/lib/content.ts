@@ -52,6 +52,17 @@ const staticSupabase = supabaseUrl && supabaseKey
   ? createSupabaseClient(supabaseUrl, supabaseKey)
   : null;
 
+// Public (published-only) reads must not touch cookies(): calling it opts every
+// page into per-request rendering (Cache-Control: private, no-store), so
+// crawlers never get a cached page. Visitors and Googlebot are anonymous
+// anyway, so the anon client returns exactly the same rows.
+function getPublicClient() {
+  if (!staticSupabase) {
+    throw new Error('Set NEXT_PUBLIC_SUPABASE_URL and a Supabase publishable key in .env.local.');
+  }
+  return staticSupabase;
+}
+
 // Generic cached fetch helper
 async function fetchWithCache<T>(
   cacheKey: string,
@@ -67,7 +78,7 @@ export async function getPublishedProjects() {
   return fetchWithCache(
     CachePrefix.PROJECT_LIST,
     async () => {
-      const supabase = await createClient();
+      const supabase = getPublicClient();
       const { data, error } = await supabase
         .from('projects')
         .select('*')
@@ -124,7 +135,7 @@ export async function getPublishedProject(slug: string) {
   return fetchWithCache(
     CachePrefix.PROJECT_POST + slug,
     async () => {
-      const supabase = await createClient();
+      const supabase = getPublicClient();
       const { data, error } = await supabase
         .from('projects')
         .select('*')
@@ -153,7 +164,7 @@ export async function getPublishedPosts() {
   return fetchWithCache(
     CachePrefix.BLOG_LIST,
     async () => {
-      const supabase = await createClient();
+      const supabase = getPublicClient();
       const { data, error } = await supabase
         .from('posts')
         .select('*')
@@ -207,7 +218,7 @@ export async function getPublishedPost(slug: string) {
   return fetchWithCache(
     CachePrefix.BLOG_POST + slug,
     async () => {
-      const supabase = await createClient();
+      const supabase = getPublicClient();
       const { data, error } = await supabase
         .from('posts')
         .select('*')
@@ -236,7 +247,7 @@ export async function getPublishedJobs() {
   return fetchWithCache(
     CachePrefix.JOB_LIST,
     async () => {
-      const supabase = await createClient();
+      const supabase = getPublicClient();
       const { data, error } = await supabase
         .from('jobs')
         .select('*')
@@ -294,7 +305,7 @@ export async function getPublishedJob(slug: string) {
   return fetchWithCache(
     CachePrefix.JOB_POST + slug,
     async () => {
-      const supabase = await createClient();
+      const supabase = getPublicClient();
       const { data, error } = await supabase
         .from('jobs')
         .select('*')

@@ -7,7 +7,16 @@ import Link from "next/link";
 import { ArrowRight, ExternalLink, Briefcase, Building2, Monitor, Clock, MapPin, GraduationCap, Plus } from "lucide-react";
 import { getPublishedJobs } from "../../lib/content";
 
+// Serve from the CDN cache (ISR) and pick up new jobs every 5 minutes.
+export const revalidate = 300;
+
 export async function generateMetadata() {
+  // An empty job board is a thin "nothing here" page; Google treats those as
+  // soft-404s and they drag down how it rates the rest of the site. Keep it out
+  // of the index until there is at least one listing.
+  const { items: jobs = [] } = await getPublishedJobs();
+  const hasJobs = jobs.length > 0;
+
   return {
     title: "Jobs & Careers",
     description: "Explore latest job openings across IT, engineering, healthcare, finance, and more. Find your next opportunity with Manoj Gowda's curated job listings.",
@@ -21,7 +30,7 @@ export async function generateMetadata() {
       images: [{ url: "https://cdn.manojgowda.qzz.io/manojgowdaimg.svg", width: 1200, height: 630, alt: "Jobs & Careers" }],
     },
     twitter: { card: "summary_large_image", title: "Jobs & Careers", description: "Explore latest job openings across IT, engineering, healthcare, finance, and more.", images: ["https://cdn.manojgowda.qzz.io/manojgowdaimg.svg"], creator: "@manojgowdain" },
-    robots: { index: true, follow: true },
+    robots: { index: hasJobs, follow: true },
   };
 }
 

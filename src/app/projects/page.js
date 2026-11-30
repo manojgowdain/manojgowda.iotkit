@@ -5,6 +5,9 @@ import pageMetadata from "../../lib/seo";
 import { descriptions } from "../../seo/index";
 import { keywords } from "../../seo/index";
 
+// Serve from the CDN cache (ISR) and pick up new projects every 5 minutes.
+export const revalidate = 300;
+
 export const metadata = pageMetadata({
   title: "Projects",
   description: descriptions.projects[0],

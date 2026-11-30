@@ -4,6 +4,9 @@ import { getPublishedPosts } from "../../lib/content";
 import pageMetadata from "../../lib/seo";
 import { descriptions, keywords } from "../../seo/index";
 
+// Serve from the CDN cache (ISR) and pick up new posts every 5 minutes.
+export const revalidate = 300;
+
 export async function generateMetadata() {
   const { items: posts, setupRequired } = await getPublishedPosts();
   const count = setupRequired ? null : posts.length;

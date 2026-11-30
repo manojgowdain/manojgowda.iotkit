@@ -6,14 +6,23 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, ExternalLink, Copy, Building2, Monitor, Clock, MapPin, GraduationCap, Share2 } from "lucide-react";
-import Script from "next/script";
-import { getPublishedJob } from "../../../lib/content";
+import { getPublishedJob, getPublishedJobsForStatic } from "../../../lib/content";
 import pageMetadata from "../../../lib/seo";
 import { generateJobPostingSchema, generateBreadcrumbSchema } from "../../../lib/structured-data";
 import type { Metadata } from 'next';
 
+// Serve from the CDN cache (ISR) instead of rendering on every crawl.
+export const revalidate = 300;
+
+export async function generateStaticParams() {
+  const { items: jobs } = await getPublishedJobsForStatic();
+  return jobs.map((job) => ({ slug: job.slug }));
+}
+
 export async function generateMetadata({ params }): Promise<Metadata> {
-  const job = await getPublishedJob(params.slug);
+  // params is a Promise in Next.js 16; reading params.slug directly gives undefined.
+  const { slug } = await params;
+  const job = await getPublishedJob(slug);
   if (!job) return { title: "Job not found", robots: { index: false } };
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://manojgowda.iotkit.in";
@@ -32,7 +41,8 @@ export async function generateMetadata({ params }): Promise<Metadata> {
 }
 
 export default async function JobDetailPage({ params }) {
-  const job = await getPublishedJob(params.slug);
+  const { slug } = await params;
+  const job = await getPublishedJob(slug);
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://manojgowda.iotkit.in";
 
   if (!job) {
@@ -254,11 +264,9 @@ export default async function JobDetailPage({ params }) {
       </section>
 
       {/* JSON-LD Structured Data */}
-      <Script
-        id="job-posting-schema"
+      <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify([jobPostingSchema, breadcrumbs]).replace(/</g, "\\u003c") }}
-        strategy="lazyOnload"
       />
     </main>
   );

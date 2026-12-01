@@ -3,15 +3,22 @@
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
+import { getSiteNavigationHref } from "@/lib/site-config";
+import useSiteHost from "./use-site-host";
 
 const year = new Date().getFullYear();
 
 export default function SiteFooter() {
+  const siteHost = useSiteHost();
+
   return (
     <footer className="site-footer">
       <div className="section-wrap footer-main">
         <div className="footer-brand">
-          <Link className="wordmark footer-wordmark" href="/">
+          <Link
+            className="wordmark footer-wordmark"
+            href={getSiteNavigationHref(siteHost, "/")}
+          >
             <Image
               className="wordmark-logo"
               src="https://cdn.manojgowda.qzz.io/manojgowdaimg.svg"
@@ -25,10 +32,10 @@ export default function SiteFooter() {
         </div>
         <div className="footer-column">
           <span className="footer-label">EXPLORE</span>
-          <Link href="/projects">Projects</Link>
-          <Link href="/blog">Writing</Link>
-          <Link href="/jobs">Jobs</Link>
-          <Link href="/contact">Contact</Link>
+          <Link href={getSiteNavigationHref(siteHost, "/projects")}>Projects</Link>
+          <Link href={getSiteNavigationHref(siteHost, "/blog")}>Writing</Link>
+          <Link href={getSiteNavigationHref(siteHost, "/jobs")}>Jobs</Link>
+          <Link href={getSiteNavigationHref(siteHost, "/contact")}>Contact</Link>
         </div>
         <div className="footer-column">
           <span className="footer-label">ELSEWHERE</span>

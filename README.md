@@ -38,7 +38,7 @@ The public site includes:
 - A responsive navigation/footer and persisted light/dark/system theme selection.
 - A contact page that links to the main site's contact form at `https://manojgowda.in/contact`.
 
-Set `NEXT_PUBLIC_SITE_URL` to the main site origin when deploying; it defaults to `https://manojgowda.iotkit.in`. Set `NEXT_PUBLIC_JOBS_SITE_URL` to the jobs-only origin; it defaults to `https://jobs.iotkit.in`. Both domains should point to this Next.js deployment. The jobs domain serves the jobs board at `/`, keeps job detail and submission routes under `/jobs`, and redirects non-job pages to the main site. Its sitemap contains published/open jobs only; the main sitemap contains the portfolio, posts, and work.
+Set `NEXT_PUBLIC_SITE_URL` to the main site origin when deploying; it defaults to `https://manojgowda.iotkit.in`. Set `NEXT_PUBLIC_JOBS_SITE_URL` to the jobs-only origin; it defaults to `https://jobs.iotkit.in`. Both domains should point to this Next.js deployment. The jobs domain serves the jobs board at `/`, keeps job detail and submission routes under `/jobs`, and redirects non-job pages to the main site. The main domain redirects `/jobs` to the jobs board and keeps job detail/submission paths on the jobs domain; local development keeps those routes on localhost. Its sitemap contains published/open jobs only; the main sitemap contains the portfolio, posts, and work.
 
 Verify both host properties separately in Google Search Console and submit `https://manojgowda.iotkit.in/sitemap.xml` and `https://jobs.iotkit.in/sitemap.xml` to their corresponding properties.
 

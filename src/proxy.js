@@ -1,11 +1,17 @@
 import { NextResponse } from "next/server";
 import { updateSession } from "./lib/middleware";
-import { isJobsHost, MAIN_SITE_URL } from "./lib/site-config";
+import {
+  isJobsHost,
+  isMainSiteHost,
+  JOBS_SITE_URL,
+  MAIN_SITE_URL,
+} from "./lib/site-config";
 
 export async function proxy(request) {
   const { pathname, search } = request.nextUrl;
+  const host = request.headers.get("x-forwarded-host") || request.headers.get("host");
 
-  if (isJobsHost(request.headers.get("x-forwarded-host") || request.headers.get("host"))) {
+  if (isJobsHost(host)) {
     if (pathname === "/") {
       const jobsUrl = request.nextUrl.clone();
       jobsUrl.pathname = "/jobs";
@@ -25,6 +31,14 @@ export async function proxy(request) {
     if (!isJobsRoute) {
       return NextResponse.redirect(new URL(`${pathname}${search}`, MAIN_SITE_URL), 308);
     }
+  }
+
+  if (
+    isMainSiteHost(host) &&
+    (pathname === "/jobs" || pathname.startsWith("/jobs/"))
+  ) {
+    const jobsPath = pathname === "/jobs" || pathname === "/jobs/" ? "/" : pathname;
+    return NextResponse.redirect(new URL(`${jobsPath}${search}`, JOBS_SITE_URL), 308);
   }
 
   if (pathname === "/admin" || pathname.startsWith("/admin/")) {

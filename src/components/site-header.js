@@ -6,6 +6,8 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Menu, X } from "lucide-react";
 import ThemeToggle from "./theme-toggle";
+import { getSiteNavigationHref, isJobsHost } from "@/lib/site-config";
+import useSiteHost from "./use-site-host";
 
 const navLinks = [
   { href: "/", label: "Home" },
@@ -28,17 +30,21 @@ const profileLinks = [
 export default function SiteHeader() {
   const pathname = usePathname();
   const [menuState, setMenuState] = useState({ pathname, open: false });
+  const siteHost = useSiteHost();
   const menuOpen = menuState.pathname === pathname && menuState.open;
   const closeMenu = () => setMenuState({ pathname, open: false });
 
   const renderNavLinks = (className = "nav-link") =>
     navLinks.map(({ href, label }) => {
-      const active = pathname === href || pathname.startsWith(`${href}/`);
+      const active =
+        pathname === href ||
+        pathname.startsWith(`${href}/`) ||
+        (href === "/jobs" && isJobsHost(siteHost) && pathname === "/");
       return (
         <Link
           aria-current={active ? "page" : undefined}
           className={`${className}${active ? " nav-link-active" : ""}`}
-          href={href}
+          href={getSiteNavigationHref(siteHost, href)}
           key={href}
           onClick={closeMenu}
         >
@@ -63,7 +69,11 @@ export default function SiteHeader() {
   return (
     <header className="site-header">
       <div className="header-inner">
-        <Link className="wordmark" href="/" aria-label="Manoj Gowda home">
+        <Link
+          className="wordmark"
+          href={getSiteNavigationHref(siteHost, "/")}
+          aria-label="Manoj Gowda home"
+        >
           <Image
             className="wordmark-logo"
             src="https://cdn.manojgowda.qzz.io/manojgowdaimg.svg"

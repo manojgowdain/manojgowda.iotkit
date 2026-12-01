@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Menu, X } from "lucide-react";
 import ThemeToggle from "./theme-toggle";
-import { getSiteNavigationHref, isJobsHost } from "@/lib/site-config";
+import { getSiteNavigationHref, isJobsHost } from "../lib/site-config";
 import useSiteHost from "./use-site-host";
 
 const navLinks = [

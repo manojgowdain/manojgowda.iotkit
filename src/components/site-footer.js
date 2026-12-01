@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
-import { getSiteNavigationHref } from "@/lib/site-config";
+import { getSiteNavigationHref } from "../lib/site-config";
 import useSiteHost from "./use-site-host";
 
 const year = new Date().getFullYear();

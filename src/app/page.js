@@ -33,50 +33,68 @@ const expertise = [
   {
     icon: Code2,
     title: "Full-Stack Development",
-    description: "Building scalable web applications with React, Next.js, Node.js, and TypeScript. Focus on clean architecture, performance, and developer experience.",
+    description: "Building production web and mobile applications with React, Next.js, React Native, Node.js, and TypeScript—from API design through user experience.",
   },
   {
     icon: Server,
     title: "DevOps & Cloud",
-    description: "Designing and operating cloud infrastructure on AWS. CI/CD pipelines, containerization with Docker, infrastructure as code, and observability.",
+    description: "Operating AWS infrastructure with Docker, GitHub Actions, NGINX, and Cloudflare, with a focus on reliable deployments and production support.",
   },
   {
     icon: Database,
     title: "Data & Backend",
-    description: "Database design (PostgreSQL, DynamoDB), API development (REST, GraphQL), real-time systems, and event-driven architectures.",
+    description: "Designing Node.js backends, REST and GraphQL APIs, and data systems with PostgreSQL, MongoDB, Redis, and LevelDB.",
   },
   {
     icon: Globe,
-    title: "Mobile & IoT",
-    description: "Cross-platform mobile apps with React Native, Android native development, and IoT platform integrations for connected devices.",
+    title: "IoT & Real-Time Systems",
+    description: "Connecting devices and applications with MQTT, SSE, and BLE—from wearable health metrics to production systems supporting 20,000+ devices.",
   },
 ];
 
 const experience = [
   {
-    role: "Team Lead & Software Engineer",
-    company: "Independent / Startup Engineer",
-    period: "2021 — Present",
-    details: "Leading end-to-end product development for early-stage startups. Architecture decisions, team mentorship, and hands-on delivery across web, mobile, and cloud.",
-  },
-  {
-    role: "Senior Software Engineer",
-    company: "Technology Companies",
-    period: "2017 — 2021",
-    details: "Built and scaled full-stack applications, designed microservices, and implemented DevOps practices. Worked across fintech, e-commerce, and SaaS domains.",
+    role: "Team Lead",
+    company: "Skoegle IOT Innovations",
+    period: "Sep 2026 — Present",
+    details: "Lead and mentor teams across 5+ projects, set engineering standards, and own architecture and delivery from planning through production support.",
   },
   {
     role: "Software Engineer",
-    company: "Early Career",
-    period: "2014 — 2017",
-    details: "Full-stack web development, Android applications, and backend services. Strong foundation in computer science principles and software craftsmanship.",
+    company: "Skoegle IOT Innovations",
+    period: "Jan 2026 — Aug 2026",
+    details: "Built REST and GraphQL APIs, MQTT data pipelines, and AWS/Docker infrastructure; supported 20,000+ IoT devices and created the open-source Toonkit toolkit.",
+  },
+  {
+    role: "Junior Software Engineer",
+    company: "Skoegle IOT Innovations",
+    period: "Jan 2025 — Dec 2025",
+    details: "Developed Node.js services and React Native Android apps with BLE connectivity and real-time health metrics.",
+  },
+  {
+    role: "Junior Software Engineer",
+    company: "TransFi India · Remote",
+    period: "Jun 2024 — Dec 2024",
+    details: "Built fintech and crypto products, rebuilt the Ramp platform, and delivered WalletExpress, an automation tool that saved more than 20 hours each week.",
+  },
+  {
+    role: "Software Engineer Intern",
+    company: "Delbo Digital",
+    period: "Apr 2023 — Jan 2024",
+    details: "Built and deployed MERN applications for e-commerce and internal operations, including REST APIs, authentication, RBAC, and Firebase integrations.",
+  },
+  {
+    role: "Freelance Software Engineer",
+    company: "Domico",
+    period: "Freelance",
+    details: "Set up and maintained AWS deployments and production servers.",
   },
 ];
 
 const technologies = [
-  "React", "Next.js", "TypeScript", "Node.js", "PostgreSQL", "AWS",
-  "Docker", "Kubernetes", "Terraform", "React Native", "Android", "GraphQL",
-  "Redis", "DynamoDB", "Prisma", "Tailwind CSS", "GitHub Actions",
+  "JavaScript", "TypeScript", "React", "Next.js", "React Native", "Node.js",
+  "REST", "GraphQL", "MQTT", "SSE", "BLE", "PostgreSQL", "MongoDB", "Redis",
+  "LevelDB", "AWS", "Docker", "GitHub Actions",
 ];
 
 // Serve from the CDN cache (ISR) and pick up new projects/posts every 5 minutes.
@@ -164,28 +182,33 @@ export default async function Home() {
       </section>
 
       <section className="about-section section-wrap" id="about">
-        <div className="section-heading">
-          <div>
-            <p className="eyebrow">Who I am</p>
-            <h2>Software engineer.<br />Team lead.<br />Builder.</h2>
-          </div>
+        <div className="about-heading">
+          <p className="eyebrow"><span className="about-index">01</span> Who I am</p>
+          <h2>
+            <span>Software engineer.</span>
+            <span>Team lead.</span>
+            <span>Builder.</span>
+          </h2>
         </div>
         <div className="about-grid">
           <div className="about-bio">
-            <p>
-              I&apos;ve been writing code professionally for over a decade. My journey started with Android and
-              backend services, evolved through full-stack web development, and now centers on leading
-              engineering teams and architecting systems that scale.
+            <p className="about-bio-lead">
+              I&apos;m a full-stack and IoT software engineer with 3+ years of experience building production
+              systems across web, mobile, and health tech.
             </p>
             <p>
-              Today I work as an independent engineer helping startups go from idea to production. I care deeply
-              about clean code, thoughtful architecture, and building tools that make developers&apos; lives easier.
-              When I&apos;m not coding, I&apos;m probably reading about distributed systems, experimenting with new
-              frameworks, or sharing what I&apos;ve learned here.
+              At Skoegle, I lead teams and own architecture across 5+ projects, helping keep 20,000+ IoT devices
+              reliable in production. My work spans Node.js and TypeScript backends, REST and GraphQL APIs,
+              real-time MQTT, SSE, and BLE pipelines, and AWS/Docker infrastructure.
             </p>
             <p>
-              <strong>Core strengths:</strong> Full-stack development (React, Next.js, Node.js), cloud infrastructure
-              (AWS, Docker, Terraform), DevOps culture, database design, and mentoring engineering teams.
+              I also build open-source tools, including Toonkit, a typed toolkit for compact data payloads in APIs
+              and IoT systems.
+            </p>
+            <p>
+              <strong>Core strengths</strong>
+              Full-stack engineering, technical leadership, IoT and real-time systems, API design, cloud operations,
+              and open-source development.
             </p>
           </div>
           <div className="about-experience">

@@ -6,6 +6,7 @@
 
 import { createSupabaseServerClient } from '../../../lib/supabase/server'
 import { NextResponse } from 'next/server'
+import { revalidateContent } from '../../../lib/revalidate-content'
 
 const successResponse = (data, message) => ({
   success: true,
@@ -85,6 +86,8 @@ export async function POST(request: Request) {
     if (error) {
       return NextResponse.json(errorResponse('Failed to create project', error.code || 'DB_ERROR'), { status: 500 })
     }
+
+    await revalidateContent('project')
 
     return NextResponse.json(successResponse({ id: (await supabase.from('projects').select('id').order('id', { ascending: false }).limit(1).single()).data }, 'Project created successfully'), { status: 201 })
   } catch (error) {

@@ -4,9 +4,9 @@
  */
 
 import type { MetadataRoute } from 'next';
+import { headers } from 'next/headers';
 import { getPublishedProjectsForStatic, getPublishedPostsForStatic, getPublishedJobsForStatic } from '../lib/content';
-
-export const revalidate = 3600; // Revalidate every hour
+import { getRequestHost, isJobsHost, JOBS_SITE_URL, MAIN_SITE_URL } from '../lib/site-config';
 
 type Dated = { updated_at?: string | null; published_at?: string | null };
 
@@ -24,25 +24,35 @@ const latest = (items: Dated[]) =>
     .sort((a, b) => b.getTime() - a.getTime())[0];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://manojgowda.iotkit.in';
+  const requestHeaders = await headers();
+  const jobsSite = isJobsHost(getRequestHost(requestHeaders));
 
   // Use cached fetchers (which use the hybrid cache)
+  if (jobsSite) {
+    const { items: jobs = [] } = await getPublishedJobsForStatic();
+
+    if (jobs.length === 0) return [];
+
+    return [
+      { url: JOBS_SITE_URL, lastModified: latest(jobs), changeFrequency: 'daily', priority: 1 },
+      ...jobs.map((job) => ({
+        url: `${JOBS_SITE_URL}/jobs/${job.slug}`,
+        lastModified: contentDate(job),
+        changeFrequency: 'weekly' as const,
+        priority: 0.8,
+      })),
+    ];
+  }
+
+  const siteUrl = MAIN_SITE_URL;
   const { items: projects = [] } = await getPublishedProjectsForStatic();
   const { items: posts = [] } = await getPublishedPostsForStatic();
-  const { items: jobs = [] } = await getPublishedJobsForStatic();
-
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: siteUrl, lastModified: latest([...projects, ...posts]), changeFrequency: 'weekly', priority: 1 },
     { url: `${siteUrl}/projects`, lastModified: latest(projects), changeFrequency: 'weekly', priority: 0.8 },
     { url: `${siteUrl}/blog`, lastModified: latest(posts), changeFrequency: 'weekly', priority: 0.8 },
     { url: `${siteUrl}/contact`, changeFrequency: 'monthly', priority: 0.6 },
   ];
-
-  // The jobs board is noindex while empty (see app/jobs/page.js), so only list
-  // it once there is something on it.
-  if (jobs.length > 0) {
-    staticRoutes.push({ url: `${siteUrl}/jobs`, lastModified: latest(jobs), changeFrequency: 'daily', priority: 0.9 });
-  }
 
   const projectUrls: MetadataRoute.Sitemap = projects.map((p) => ({
     url: `${siteUrl}/projects/${p.slug}`,
@@ -58,12 +68,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }));
 
-  const jobUrls: MetadataRoute.Sitemap = jobs.map((j) => ({
-    url: `${siteUrl}/jobs/${j.slug}`,
-    lastModified: contentDate(j),
-    changeFrequency: 'weekly',
-    priority: 0.8,
-  }));
-
-  return [...staticRoutes, ...projectUrls, ...postUrls, ...jobUrls];
+  return [...staticRoutes, ...projectUrls, ...postUrls];
 }

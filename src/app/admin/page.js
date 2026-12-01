@@ -55,7 +55,7 @@ export default async function AdminPage() {
                     {kind === "job" ? (
                       <span className="admin-item-status">
                         <i className={item.is_published ? "published" : ""} />
-                        {item.status || item.is_published ? "Published" : "Draft"}
+                        {item.is_published ? (item.is_open ? "Published" : "Closed") : item.status === "PENDING" ? "Pending review" : "Draft"}
                       </span>
                     ) : (
                       <span className="admin-item-status">

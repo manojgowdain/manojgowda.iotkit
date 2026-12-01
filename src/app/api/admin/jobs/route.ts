@@ -5,6 +5,7 @@
 
 import { createSupabaseServerClient } from '../../../../lib/supabase/server'
 import { NextResponse } from 'next/server'
+import { revalidateContent } from '../../../../lib/revalidate-content'
 
 const successResponse = (data, message) => ({
   success: true,
@@ -80,29 +81,37 @@ export async function POST(request: Request) {
       title: body.title, slug, status: body.status || 'DRAFT', source: 'ADMIN',
       submitted_by: body.submittedBy || null, organization_name: body.organizationName,
       organization_type: body.organizationType, job_category: body.jobCategory,
-      role: body.role, department: body.department, short_description: body.shortDescription,
+      short_description: body.shortDescription,
       description: body.description, responsibilities: body.responsibilities || [],
       requirements: body.requirements || [], qualifications: body.qualifications || [],
       skills: body.skills || [], benefits: body.benefits || [],
-      employment_type: body.employmentType, work_mode: body.workMode,
+      employment_type: body.employmentType, work_mode: body.isRemote ? 'REMOTE' : body.workMode,
       experience_min: body.experienceMin, experience_max: body.experienceMax,
       experience_level: body.experienceLevel, openings: body.numberOfOpenings,
       salary_min: body.salaryMin, salary_max: body.salaryMax,
       salary_currency: body.salaryCurrency || 'INR', salary_period: body.salaryPeriod,
       salary_disclosed: body.salaryDisclosed, location_country: body.locationCountry,
       location_state: body.locationState, location_city: body.locationCity,
-      is_remote: body.isRemote, application_url: body.applicationUrl,
+      application_url: body.applicationUrl,
       application_email: body.applicationEmail,
       application_deadline: body.applicationDeadline ? new Date(body.applicationDeadline).toISOString() : null,
       contact_name: body.contactName, contact_email: body.contactEmail,
       contact_phone: body.contactPhone, is_published: body.status === 'PUBLISHED',
       is_open: body.isOpen !== false, is_featured: body.isFeatured, is_verified: body.isVerified,
-      metadata: { tags: body.tags || [], seo_title: body.seoTitle, seo_description: body.seoDescription },
+      metadata: {
+        tags: body.tags || [],
+        role: body.role || null,
+        department: body.department || null,
+        seo_title: body.seoTitle || null,
+        seo_description: body.seoDescription || null,
+      },
     })
 
     if (error) {
       return NextResponse.json(errorResponse('Failed to create job', error.code || 'DB_ERROR'), { status: 500 })
     }
+
+    await revalidateContent('job')
 
     return NextResponse.json(successResponse(null, 'Job created successfully'), { status: 201 })
   } catch (error) {

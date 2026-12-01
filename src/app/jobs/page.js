@@ -6,6 +6,7 @@
 import Link from "next/link";
 import { ArrowRight, ExternalLink, Briefcase, Building2, Monitor, Clock, MapPin, GraduationCap, Plus } from "lucide-react";
 import { getPublishedJobs } from "../../lib/content";
+import { JOBS_SITE_URL } from "../../lib/site-config";
 
 // Serve from the CDN cache (ISR) and pick up new jobs every 5 minutes.
 export const revalidate = 300;
@@ -20,10 +21,10 @@ export async function generateMetadata() {
   return {
     title: "Jobs & Careers",
     description: "Explore latest job openings across IT, engineering, healthcare, finance, and more. Find your next opportunity with Manoj Gowda's curated job listings.",
-    alternates: { canonical: "https://manojgowda.iotkit.in/jobs" },
+    alternates: { canonical: JOBS_SITE_URL },
     openGraph: {
       type: "website",
-      url: "https://manojgowda.iotkit.in/jobs",
+      url: JOBS_SITE_URL,
       title: "Jobs & Careers",
       description: "Explore latest job openings across IT, engineering, healthcare, finance, and more.",
       siteName: "Manoj Gowda",
@@ -39,7 +40,7 @@ export default async function JobsPage() {
 
   return (
     <main className="page-main section-wrap">
-      <section className="jobs-header section-wrap">
+      <section className="jobs-header">
         <div className="section-heading">
           <p className="eyebrow">JOBS & CAREERS</p>
           <h1>Find Your Next <span>Opportunity.</span></h1>
@@ -60,7 +61,7 @@ export default async function JobsPage() {
           <a href="https://supabase.com/dashboard" target="_blank" rel="noreferrer">Open Supabase <ExternalLink size={13} aria-hidden="true" /></a>
         </div>
       ) : jobs.length === 0 ? (
-        <section className="empty-state">
+        <section className="empty-state jobs-empty-state">
           <Briefcase size={48} strokeWidth={2} aria-hidden="true" />
           <p className="eyebrow">NO JOBS YET</p>
           <h2>No open positions right now.</h2>
@@ -72,7 +73,7 @@ export default async function JobsPage() {
       ) : (
         <>
           {/* Filters */}
-          <section className="jobs-filters section-wrap">
+          <section className="jobs-filters">
             <div className="filters-grid">
               <div className="filter-group">
                 <label className="filter-label">Organization</label>
@@ -154,7 +155,7 @@ export default async function JobsPage() {
           </section>
 
           {/* Jobs Grid */}
-          <section className="jobs-grid section-wrap">
+          <section className="jobs-grid">
             <div className="jobs-count">
               <span>{jobs.length}</span> jobs found
             </div>

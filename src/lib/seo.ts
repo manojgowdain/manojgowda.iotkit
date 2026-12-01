@@ -8,8 +8,10 @@
  */
 
 import type { Metadata } from 'next';
+import { MAIN_SITE_URL } from './site-config';
+import { limitSeoKeywords } from './content-seo';
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://manojgowda.iotkit.in";
+const siteUrl = MAIN_SITE_URL;
 const logoUrl = "https://cdn.manojgowda.qzz.io/manojgowdaimg.svg";
 
 // Import centralized SEO database
@@ -55,6 +57,7 @@ export interface PageMetadataOptions {
   authors?: string[];
   noIndex?: boolean;
   noFollow?: boolean;
+  baseUrl?: string;
 }
 
 /**
@@ -73,10 +76,11 @@ export default function pageMetadata({
   authors = ["Manoj Gowda"],
   noIndex = false,
   noFollow = false,
+  baseUrl = siteUrl,
 }: PageMetadataOptions = {}): Metadata {
   const fullTitle = title ? `${title} | Manoj Gowda` : siteMeta.titleDefault;
   const metaDescription = description || siteMeta.descriptionDefault;
-  const url = normalizeUrl(`${siteUrl}${path}`);
+  const url = normalizeUrl(`${baseUrl}${path}`);
   const imageUrl = image || siteMeta.logoUrl;
 
   const robots = {
@@ -120,7 +124,7 @@ export default function pageMetadata({
         en: url,
       },
     },
-    keywords,
+    keywords: limitSeoKeywords(keywords),
     authors: authors.map(a => ({ name: a })),
     robots,
     openGraph: og,

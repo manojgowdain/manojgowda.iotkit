@@ -5,10 +5,13 @@
 
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight, ExternalLink, Copy, Building2, Monitor, Clock, MapPin, GraduationCap, Share2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, ExternalLink, Building2, Monitor, Clock, MapPin, GraduationCap } from "lucide-react";
 import { getPublishedJob, getPublishedJobsForStatic } from "../../../lib/content";
 import pageMetadata from "../../../lib/seo";
 import { generateJobPostingSchema, generateBreadcrumbSchema } from "../../../lib/structured-data";
+import { JOBS_SITE_URL } from "../../../lib/site-config";
+import { buildSeoDescription, buildSeoKeywords, buildSeoTitle } from "../../../lib/content-seo";
+import JobDetailActions from "../../../components/job-detail-actions";
 import type { Metadata } from 'next';
 
 // Serve from the CDN cache (ISR) instead of rendering on every crawl.
@@ -25,10 +28,30 @@ export async function generateMetadata({ params }): Promise<Metadata> {
   const job = await getPublishedJob(slug);
   if (!job) return { title: "Job not found", robots: { index: false } };
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://manojgowda.iotkit.in";
-  const title = job.title;
-  const description = job.short_description || job.description?.slice(0, 160) || `Job opportunity: ${job.title} at ${job.organization_name}`;
+  const title = buildSeoTitle(
+    job.metadata?.seo_title,
+    `${job.title} at ${job.organization_name}`,
+  );
+  const description = buildSeoDescription(
+    job.metadata?.seo_description,
+    [job.short_description, job.description],
+    `${job.title} at ${job.organization_name}. Review role requirements and application details.`,
+  );
   const imageUrl = job.organization_logo || "https://cdn.manojgowda.qzz.io/manojgowdaimg.svg";
+  const keywords = buildSeoKeywords(
+    [
+      job.title,
+      job.metadata?.role,
+      job.metadata?.department,
+      job.organization_name,
+      job.job_category,
+      job.location_city,
+      job.location_state,
+      job.work_mode,
+      ...(job.skills || []),
+    ],
+    `${job.short_description || ""} ${job.description || ""}`,
+  );
 
   return pageMetadata({
     title,
@@ -37,18 +60,26 @@ export async function generateMetadata({ params }): Promise<Metadata> {
     image: imageUrl,
     type: "article",
     section: "Jobs",
+    baseUrl: JOBS_SITE_URL,
+    noIndex: !job.is_open,
+    keywords,
   });
 }
 
 export default async function JobDetailPage({ params }) {
   const { slug } = await params;
   const job = await getPublishedJob(slug);
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://manojgowda.iotkit.in";
 
   if (!job) {
     notFound();
   }
 
+  const seoDescription = buildSeoDescription(
+    job.metadata?.seo_description,
+    [job.short_description, job.description],
+    `${job.title} at ${job.organization_name}. Review role requirements and application details.`,
+  );
+  const jobUrl = `${JOBS_SITE_URL}/jobs/${job.slug}`;
   const salaryText = job.salary_disclosed && job.salary_min && job.salary_max
     ? `₹${job.salary_min.toLocaleString()} - ₹${job.salary_max.toLocaleString()}`
     : "Not disclosed";
@@ -58,13 +89,13 @@ export default async function JobDetailPage({ params }) {
 
   const jobPostingSchema = generateJobPostingSchema({
     title: job.title,
-    description: job.description || job.short_description || "",
+    description: job.description || seoDescription,
     datePosted: job.created_at,
     validThrough: job.application_deadline,
     employmentType: job.employment_type || "FULL_TIME",
     hiringOrganization: {
       name: job.organization_name,
-      url: job.organization_website || siteUrl,
+      url: job.organization_website || JOBS_SITE_URL,
     },
     jobLocation: {
       address: {
@@ -84,13 +115,12 @@ export default async function JobDetailPage({ params }) {
           },
         }
       : undefined,
-    url: `${siteUrl}/jobs/${job.slug}`,
+    url: jobUrl,
   });
 
   const breadcrumbs = generateBreadcrumbSchema([
-    { name: "Home", url: siteUrl },
-    { name: "Jobs", url: `${siteUrl}/jobs` },
-    { name: job.title, url: `${siteUrl}/jobs/${job.slug}` },
+    { name: "Jobs", url: JOBS_SITE_URL },
+    { name: job.title, url: jobUrl },
   ]);
 
   return (
@@ -102,16 +132,7 @@ export default async function JobDetailPage({ params }) {
           </Link>
         </div>
         <div className="job-detail-actions">
-          <button className="button button-outline" onClick={() => navigator.clipboard.writeText(window.location.href)}>
-            <Copy size={15} aria-hidden="true" /> Copy Link
-          </button>
-          <button className="button button-outline" onClick={() => {
-            if (navigator.share) {
-              navigator.share({ title: job.title, url: window.location.href });
-            }
-          }}>
-            <Share2 size={15} aria-hidden="true" /> Share
-          </button>
+          <JobDetailActions title={job.title} />
         </div>
       </section>
 
@@ -264,10 +285,12 @@ export default async function JobDetailPage({ params }) {
       </section>
 
       {/* JSON-LD Structured Data */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify([jobPostingSchema, breadcrumbs]).replace(/</g, "\\u003c") }}
-      />
+      {job.is_open && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify([jobPostingSchema, breadcrumbs]).replace(/</g, "\\u003c") }}
+        />
+      )}
     </main>
   );
 }

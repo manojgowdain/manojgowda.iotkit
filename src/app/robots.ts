@@ -1,10 +1,28 @@
+import { headers } from "next/headers";
+import { getRequestHost, isJobsHost, JOBS_SITE_URL, MAIN_SITE_URL } from "../lib/site-config";
+
 /**
  * robots.txt configuration for Next.js 16 App Router
  * Returns a Robots configuration that Next.js converts to the robots.txt file
  */
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://manojgowda.iotkit.in";
 
-export default function robots() {
+export default async function robots() {
+  const requestHeaders = await headers();
+  const jobsSite = isJobsHost(getRequestHost(requestHeaders));
+
+  if (jobsSite) {
+    return {
+      rules: [
+        {
+          userAgent: "*",
+          allow: ["/", "/jobs", "/jobs/", "/_next/", "/static/"],
+          disallow: ["/admin", "/admin/", "/api"],
+        },
+      ],
+      sitemap: `${JOBS_SITE_URL}/sitemap.xml`,
+    };
+  }
+
   return {
     rules: [
       {
@@ -66,6 +84,6 @@ export default function robots() {
         ],
       },
     ],
-    sitemap: `${siteUrl}/sitemap.xml`,
+    sitemap: `${MAIN_SITE_URL}/sitemap.xml`,
   };
 }

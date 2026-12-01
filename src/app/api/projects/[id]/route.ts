@@ -7,6 +7,7 @@
 
 import { createSupabaseServerClient } from '../../../../lib/supabase/server'
 import { NextResponse } from 'next/server'
+import { revalidateContent } from '../../../../lib/revalidate-content'
 
 // Inline response helpers
 const successResponse = (data, message) => ({
@@ -122,6 +123,8 @@ export async function PATCH(
       )
     }
 
+    await revalidateContent('project')
+
     // Fetch updated project
     const { data, error: fetchError } = await supabase
       .from('projects')
@@ -178,6 +181,8 @@ export async function DELETE(
         { status: 500 }
       )
     }
+
+    await revalidateContent('project')
 
     return NextResponse.json(
       successResponse(null, 'Project deleted successfully'),

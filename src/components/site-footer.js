@@ -27,6 +27,7 @@ export default function SiteFooter() {
           <span className="footer-label">EXPLORE</span>
           <Link href="/projects">Projects</Link>
           <Link href="/blog">Writing</Link>
+          <Link href="/jobs">Jobs</Link>
           <Link href="/contact">Contact</Link>
         </div>
         <div className="footer-column">

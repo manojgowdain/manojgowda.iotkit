@@ -32,7 +32,6 @@ interface FormData {
   locationCountry: string;
   locationState: string;
   locationCity: string;
-  isRemote: boolean;
   salaryMin: string;
   salaryMax: string;
   salaryDisclosed: boolean;
@@ -73,7 +72,7 @@ interface FormState {
 const STEPS = [
   { id: "basic", label: "Basic Details", fields: ["title", "organizationName", "organizationType", "jobCategory", "role", "shortDescription"] },
   { id: "details", label: "Job Details", fields: ["employmentType", "workMode", "experienceMin", "experienceMax", "numberOfOpenings", "skills"] },
-  { id: "salary-location", label: "Salary & Location", fields: ["locationCountry", "locationState", "locationCity", "isRemote", "salaryMin", "salaryMax", "salaryDisclosed", "applicationDeadline"] },
+  { id: "salary-location", label: "Salary & Location", fields: ["locationCountry", "locationState", "locationCity", "salaryMin", "salaryMax", "salaryDisclosed", "applicationDeadline"] },
   { id: "description", label: "Job Description", fields: ["description", "responsibilities", "requirements", "benefits"] },
   { id: "application", label: "Application Details", fields: ["applicationMethod", "applicationUrl", "applicationEmail", "applicationInstructions"] },
   { id: "contact", label: "Contact Details", fields: ["contactName", "contactDesignation", "contactEmail", "contactPhone", "contactWebsite"] },
@@ -99,7 +98,6 @@ const INITIAL_FORM_DATA: FormData = {
   locationCountry: "India",
   locationState: "",
   locationCity: "",
-  isRemote: false,
   salaryMin: "",
   salaryMax: "",
   salaryDisclosed: false,
@@ -281,7 +279,7 @@ export default function JobSubmitPage() {
   if (formState.submitStatus === "success") {
     return (
       <main className="page-main section-wrap">
-        <section className="job-submit-section section-wrap">
+        <section className="job-submit-section">
           <div className="section-heading">
             <Link className="button button-outline" href="/jobs">
               <ArrowLeft size={15} aria-hidden="true" /> Back to Jobs
@@ -329,7 +327,7 @@ export default function JobSubmitPage() {
 
   return (
     <main className="page-main section-wrap" onKeyDown={handleKeyDown}>
-      <section className="job-submit-section section-wrap">
+      <section className="job-submit-section">
         <div className="section-heading">
           <Link className="button button-outline" href="/jobs">
             <ArrowLeft size={15} aria-hidden="true" /> Back to Jobs
@@ -449,18 +447,6 @@ export default function JobSubmitPage() {
                           onChange={handleChange}
                         />
                       )}
-                      {field === "isRemote" && (
-                        <div className="form-field checkbox-row">
-                          <input
-                            type="checkbox"
-                            id={field}
-                            name={field}
-                            checked={formData[field] as boolean}
-                            onChange={handleChange}
-                          />
-                          <label htmlFor={field}>Remote Position</label>
-                        </div>
-                      )}
                       {field === "salaryDisclosed" && (
                         <div className="form-field checkbox-row">
                           <input
@@ -546,7 +532,7 @@ export default function JobSubmitPage() {
                         />
                       )}
                       {!["organizationType", "jobCategory", "employmentType", "workMode", "applicationMethod",
-                        "isRemote", "salaryDisclosed", "shortDescription", "description", "responsibilities",
+                        "salaryDisclosed", "shortDescription", "description", "responsibilities",
                         "requirements", "benefits", "applicationInstructions", "contactEmail",
                         "applicationEmail", "applicationUrl", "contactWebsite",
                         "experienceMin", "experienceMax", "numberOfOpenings", "salaryMin", "salaryMax",

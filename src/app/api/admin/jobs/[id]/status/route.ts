@@ -5,6 +5,7 @@
 
 import { createSupabaseServerClient } from '../../../../../../lib/supabase/server'
 import { NextResponse } from 'next/server'
+import { revalidateContent } from '../../../../../../lib/revalidate-content'
 
 const successResponse = (data, message) => ({
   success: true,
@@ -93,6 +94,8 @@ export async function PATCH(
     if (error) {
       return NextResponse.json(errorResponse('Failed to update job status', error.code || 'DB_ERROR'), { status: 500 })
     }
+
+    await revalidateContent('job')
 
     return NextResponse.json(successResponse(null, `Job status updated to ${status}`), { status: 200 })
   } catch (error) {

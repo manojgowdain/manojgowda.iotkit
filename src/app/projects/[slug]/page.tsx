@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { getPublishedProjectsForStatic, getPublishedProject } from "../../../lib/content";
 import pageMetadata, { siteMeta } from "../../../lib/seo";
+import { buildSeoDescription, buildSeoKeywords, buildSeoTitle } from "../../../lib/content-seo";
 import { generateSoftwareApplicationSchema, generateBreadcrumbSchema } from "../../../lib/structured-data";
 import type { Metadata } from 'next';
 
@@ -22,8 +23,12 @@ export async function generateMetadata({ params }): Promise<Metadata> {
   const project = await getPublishedProject(slug);
   if (!project) return { title: "Project not found", robots: { index: false } };
 
-  const title = project.seo_title || project.title;
-  const description = project.seo_description || project.summary;
+  const title = buildSeoTitle(project.seo_title, project.title);
+  const description = buildSeoDescription(
+    project.seo_description,
+    [project.summary, project.description],
+    `Explore the ${project.title} project by Manoj Gowda.`,
+  );
   const imageUrl = project.image_url || siteMeta.logoUrl;
 
   return pageMetadata({
@@ -33,7 +38,10 @@ export async function generateMetadata({ params }): Promise<Metadata> {
     image: imageUrl,
     type: "website",
     section: "Technology",
-    keywords: project.technologies?.length ? project.technologies : undefined,
+    keywords: buildSeoKeywords(
+      [project.title, ...(project.technologies || [])],
+      `${project.summary || ""} ${project.description || ""}`,
+    ),
     authors: ["Manoj Gowda"],
   });
 }
@@ -43,9 +51,14 @@ export default async function ProjectDetailPage({ params }) {
   const project = await getPublishedProject(slug);
   if (!project) notFound();
 
+  const description = buildSeoDescription(
+    project.seo_description,
+    [project.summary, project.description],
+    `Explore the ${project.title} project by Manoj Gowda.`,
+  );
   const jsonLd = generateSoftwareApplicationSchema({
     name: project.title,
-    description: project.seo_description || project.summary,
+    description,
     image: project.image_url || siteMeta.logoUrl,
     url: `${siteMeta.siteUrl}/projects/${project.slug}`,
     technologies: project.technologies || [],

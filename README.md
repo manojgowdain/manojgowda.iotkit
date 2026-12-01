@@ -34,10 +34,15 @@ The public site includes:
 
 - Home, project listing/detail, blog listing/article, and contact pages.
 - Canonical URLs, Open Graph metadata, Article structured data, `robots.txt`, and a sitemap.
+- Per-post, project, and job SEO metadata. Admin-provided SEO titles/descriptions take precedence; blank fields are generated from each item's content, tags, technologies, skills, and job details. Published content is included in its canonical host's sitemap; closed jobs are excluded and marked noindex.
 - A responsive navigation/footer and persisted light/dark/system theme selection.
 - A contact page that links to the main site's contact form at `https://manojgowda.in/contact`.
 
-Set `NEXT_PUBLIC_SITE_URL` to the production origin when deploying. The default is `https://manojgowda.iotkit.in`.
+Set `NEXT_PUBLIC_SITE_URL` to the main site origin when deploying; it defaults to `https://manojgowda.iotkit.in`. Set `NEXT_PUBLIC_JOBS_SITE_URL` to the jobs-only origin; it defaults to `https://jobs.iotkit.in`. Both domains should point to this Next.js deployment. The jobs domain serves the jobs board at `/`, keeps job detail and submission routes under `/jobs`, and redirects non-job pages to the main site. Its sitemap contains published/open jobs only; the main sitemap contains the portfolio, posts, and work.
+
+Verify both host properties separately in Google Search Console and submit `https://manojgowda.iotkit.in/sitemap.xml` and `https://jobs.iotkit.in/sitemap.xml` to their corresponding properties.
+
+Meta keywords are included as supporting metadata, but Google does not use the keywords tag for ranking. Unique page titles/descriptions, useful on-page content, valid structured data, canonical URLs, and Search Console indexing checks are the primary SEO work.
 
 ## Checks
 

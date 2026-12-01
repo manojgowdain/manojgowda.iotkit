@@ -6,6 +6,7 @@
 
 import { createSupabaseServerClient } from '../../../lib/supabase/server'
 import { NextResponse } from 'next/server'
+import { revalidateContent } from '../../../lib/revalidate-content'
 
 // Inline response helpers
 const successResponse = (data, message) => ({
@@ -130,6 +131,8 @@ export async function POST(request: Request) {
         { status: 500 }
       )
     }
+
+    await revalidateContent('post')
 
     return NextResponse.json(
       successResponse(

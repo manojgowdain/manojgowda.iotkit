@@ -1,9 +1,9 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "../../lib/server";
 import { requireAdmin } from "../../lib/admin";
+import { revalidateContent } from "../../lib/revalidate-content";
 
 function getTable(kind) {
   if (kind === "project") return "projects";
@@ -26,6 +26,16 @@ function getList(formData, name) {
     .map((value) => value.trim())
     .filter(Boolean)
     .slice(0, 40);
+}
+
+function getNumber(formData, name) {
+  const value = getText(formData, name, 40);
+  if (!value) return null;
+  const number = Number(value);
+  if (!Number.isFinite(number) || number < 0) {
+    throw new Error(`${name} must be a non-negative number.`);
+  }
+  return number;
 }
 
 export async function signIn(formData) {
@@ -101,16 +111,18 @@ export async function saveContent(formData) {
   }
 
   const isPublished = formData.get("is_published") === "on";
+  const seoTitle = getText(formData, "seo_title", 180) || null;
+  const seoDescription = getText(formData, "seo_description", 320) || null;
   const payload = {
     title,
     slug,
     is_published: isPublished,
-    seo_title: getText(formData, "seo_title", 180) || null,
-    seo_description: getText(formData, "seo_description", 320) || null,
   };
 
   if (kind === "project") {
     Object.assign(payload, {
+      seo_title: seoTitle,
+      seo_description: seoDescription,
       summary: getText(formData, "summary", 500),
       description: getText(formData, "description", 50000),
       technologies: getList(formData, "tags"),
@@ -120,8 +132,10 @@ export async function saveContent(formData) {
       source_url: getText(formData, "source_url", 2000) || null,
       is_featured: formData.get("is_featured") === "on",
     });
-  } else {
+  } else if (kind === "post") {
     Object.assign(payload, {
+      seo_title: seoTitle,
+      seo_description: seoDescription,
       excerpt: getText(formData, "summary", 500),
       body: getText(formData, "description", 50000),
       tags: getList(formData, "tags"),
@@ -129,9 +143,69 @@ export async function saveContent(formData) {
       video_url: getText(formData, "video_url", 2000) || null,
       published_at: isPublished ? new Date().toISOString() : null,
     });
+  } else {
+    const isOpen = formData.get("is_open") === "on";
+    const organizationName = getText(formData, "organization_name", 200);
+    const shortDescription = getText(formData, "summary", 500);
+    const applicationUrl = getText(formData, "application_url", 2000);
+    const applicationEmail = getText(formData, "application_email", 200);
+
+    if (isPublished && (!organizationName || !shortDescription || (!applicationUrl && !applicationEmail))) {
+      throw new Error("Published jobs need an organization, a short description, and an application URL or email.");
+    }
+
+    Object.assign(payload, {
+      status: isPublished ? (isOpen ? "PUBLISHED" : "CLOSED") : "DRAFT",
+      is_open: isOpen,
+      source: id ? undefined : "ADMIN",
+      organization_name: organizationName || null,
+      organization_type: getText(formData, "organization_type", 100) || null,
+      job_category: getText(formData, "job_category", 100) || null,
+      employment_type: getText(formData, "employment_type", 100) || null,
+      work_mode: getText(formData, "work_mode", 100) || null,
+      experience_min: getNumber(formData, "experience_min"),
+      experience_max: getNumber(formData, "experience_max"),
+      openings: getNumber(formData, "openings"),
+      location_city: getText(formData, "location_city", 100) || null,
+      location_state: getText(formData, "location_state", 100) || null,
+      salary_min: getNumber(formData, "salary_min"),
+      salary_max: getNumber(formData, "salary_max"),
+      salary_disclosed: formData.get("salary_disclosed") === "on",
+      is_featured: formData.get("is_featured") === "on",
+      is_verified: formData.get("is_verified") === "on",
+      application_url: applicationUrl || null,
+      application_email: applicationEmail || null,
+      application_deadline: getText(formData, "application_deadline", 40)
+        ? new Date(getText(formData, "application_deadline", 40)).toISOString()
+        : null,
+      contact_name: getText(formData, "contact_name", 200) || null,
+      contact_email: getText(formData, "contact_email", 200) || null,
+      contact_phone: getText(formData, "contact_phone", 50) || null,
+      short_description: shortDescription || null,
+      description: getText(formData, "description", 50000) || null,
+      skills: getList(formData, "tags"),
+      organization_logo: getText(formData, "image_url", 2000) || null,
+      metadata: {
+        tags: getList(formData, "tags"),
+        seo_title: seoTitle,
+        seo_description: seoDescription,
+      },
+      published_at: isPublished ? new Date().toISOString() : null,
+    });
+    if (id) delete payload.source;
   }
 
-  if (kind === "post" && id && isPublished) {
+  if (kind === "job" && id) {
+    const { data: existing, error: existingError } = await supabase
+      .from("jobs")
+      .select("published_at,metadata")
+      .eq("id", id)
+      .single();
+
+    if (existingError) throw new Error(`Unable to load the existing ${kind}.`, { cause: existingError });
+    if (isPublished && existing.published_at) payload.published_at = existing.published_at;
+    payload.metadata = { ...(existing.metadata || {}), ...payload.metadata };
+  } else if (kind === "post" && id && isPublished) {
     const { data: existing, error: existingError } = await supabase
       .from("posts")
       .select("published_at")
@@ -147,18 +221,12 @@ export async function saveContent(formData) {
     : await supabase.from(table).insert(payload).select("id").single();
 
   if (result.error) {
-    throw new Error(`Unable to save ${kind}. Check that the slug is unique and all fields are valid.`, {
+    throw new Error(`Unable to save ${kind}: ${result.error.message}`, {
       cause: result.error,
     });
   }
 
-  revalidatePath("/");
-  revalidatePath("/projects");
-  revalidatePath("/blog");
-  // Detail pages and the sitemap are cached (ISR) too; refresh them on edit.
-  revalidatePath("/projects/[slug]", "page");
-  revalidatePath("/blog/[slug]", "page");
-  revalidatePath("/sitemap.xml");
+  await revalidateContent(kind);
   redirect("/admin");
 }
 
@@ -173,12 +241,6 @@ export async function deleteContent(formData) {
   const { error } = await supabase.from(table).delete().eq("id", id).select("id").single();
   if (error) throw new Error(`Unable to delete ${kind}.`, { cause: error });
 
-  revalidatePath("/");
-  revalidatePath("/projects");
-  revalidatePath("/blog");
-  // Detail pages and the sitemap are cached (ISR) too; refresh them on edit.
-  revalidatePath("/projects/[slug]", "page");
-  revalidatePath("/blog/[slug]", "page");
-  revalidatePath("/sitemap.xml");
+  await revalidateContent(kind);
   redirect("/admin");
 }

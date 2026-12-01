@@ -7,6 +7,7 @@
 
 import { createSupabaseServerClient } from '../../../../../lib/supabase/server'
 import { NextResponse } from 'next/server'
+import { revalidateContent } from '../../../../../lib/revalidate-content'
 
 const successResponse = (data, message) => ({
   success: true,
@@ -78,6 +79,8 @@ export async function PATCH(
       return NextResponse.json(errorResponse('Failed to update job', error.code || 'DB_ERROR'), { status: 500 })
     }
 
+    await revalidateContent('job')
+
     return NextResponse.json(successResponse(null, 'Job updated successfully'), { status: 200 })
   } catch (error) {
     return NextResponse.json(errorResponse('Internal server error', 'INTERNAL_ERROR'), { status: 500 })
@@ -101,6 +104,8 @@ export async function DELETE(
     if (error) {
       return NextResponse.json(errorResponse('Failed to delete job', error.code || 'DB_ERROR'), { status: 500 })
     }
+
+    await revalidateContent('job')
 
     return NextResponse.json(successResponse(null, 'Job deleted successfully'), { status: 200 })
   } catch (error) {

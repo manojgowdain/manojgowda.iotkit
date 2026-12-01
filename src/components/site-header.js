@@ -3,12 +3,15 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
+import { useState } from "react";
+import { Menu, X } from "lucide-react";
 import ThemeToggle from "./theme-toggle";
 
 const navLinks = [
   { href: "/", label: "Home" },
   { href: "/projects", label: "Projects" },
   { href: "/blog", label: "Writing" },
+  { href: "/jobs", label: "Jobs" },
   { href: "/contact", label: "Contact" },
 ];
 
@@ -24,6 +27,38 @@ const profileLinks = [
 
 export default function SiteHeader() {
   const pathname = usePathname();
+  const [menuState, setMenuState] = useState({ pathname, open: false });
+  const menuOpen = menuState.pathname === pathname && menuState.open;
+  const closeMenu = () => setMenuState({ pathname, open: false });
+
+  const renderNavLinks = (className = "nav-link") =>
+    navLinks.map(({ href, label }) => {
+      const active = pathname === href || pathname.startsWith(`${href}/`);
+      return (
+        <Link
+          aria-current={active ? "page" : undefined}
+          className={`${className}${active ? " nav-link-active" : ""}`}
+          href={href}
+          key={href}
+          onClick={closeMenu}
+        >
+          {label}
+        </Link>
+      );
+    });
+
+  const renderProfileLinks = () =>
+    profileLinks.map(({ href, label }) => (
+      <a
+        href={href}
+        target="_blank"
+        rel="noreferrer"
+        className="profile-link"
+        key={href}
+      >
+        {label}
+      </a>
+    ));
 
   return (
     <header className="site-header">
@@ -39,34 +74,37 @@ export default function SiteHeader() {
           <span className="wordmark-name">manoj gowda</span>
         </Link>
         <nav className="main-nav" aria-label="Main navigation">
-          <div className="nav-group">
-            {navLinks.map(({ href, label }) => (
-              <Link
-                aria-current={pathname === href || pathname.startsWith(`${href}/`) ? "page" : undefined}
-                className={`nav-link${pathname === href || pathname.startsWith(`${href}/`) ? " nav-link-active" : ""}`}
-                href={href}
-                key={href}
-              >
-                {label}
-              </Link>
-            ))}
+          <div className="nav-group">{renderNavLinks()}</div>
+          <div className="header-actions">
+            <ThemeToggle />
+            <span className="nav-separator" />
+            <details className="profile-menu">
+              <summary className="profile-menu-trigger">More</summary>
+              <div className="profile-menu-panel">{renderProfileLinks()}</div>
+            </details>
           </div>
-          <span className="nav-separator" />
+        </nav>
+        <div className="mobile-header-actions">
           <ThemeToggle />
-          <span className="nav-separator" />
-          <div className="profile-links">
-            {profileLinks.map(({ href, label }) => (
-              <a
-                href={href}
-                target="_blank"
-                rel="noreferrer"
-                className="profile-link"
-                key={href}
-              >
-                {label}
-              </a>
-            ))}
-          </div>
+          <button
+            type="button"
+            className="mobile-menu-toggle"
+            aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-navigation"
+            onClick={() => setMenuState({ pathname, open: !menuOpen })}
+          >
+            {menuOpen ? <X size={19} aria-hidden="true" /> : <Menu size={19} aria-hidden="true" />}
+          </button>
+        </div>
+      </div>
+      <div className="mobile-nav-panel" id="mobile-navigation" hidden={!menuOpen}>
+        <nav className="mobile-primary-nav" aria-label="Main navigation">
+          {renderNavLinks("mobile-nav-link")}
+        </nav>
+        <nav className="mobile-profile-links" aria-label="Elsewhere">
+          <p className="mobile-links-label">ELSEWHERE</p>
+          {renderProfileLinks()}
         </nav>
       </div>
     </header>

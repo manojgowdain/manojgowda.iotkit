@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { getPublishedPostsForStatic, getPublishedPost } from "../../../lib/content";
 import pageMetadata, { siteMeta } from "../../../lib/seo";
+import { buildSeoDescription, buildSeoKeywords, buildSeoTitle } from "../../../lib/content-seo";
 import { generateBlogPostingSchema, generateBreadcrumbSchema } from "../../../lib/structured-data";
 import type { Metadata } from 'next';
 
@@ -22,8 +23,12 @@ export async function generateMetadata({ params }): Promise<Metadata> {
   const post = await getPublishedPost(slug);
   if (!post) return { title: "Article not found", robots: { index: false } };
 
-  const title = post.seo_title || post.title;
-  const description = post.seo_description || post.excerpt;
+  const title = buildSeoTitle(post.seo_title, post.title);
+  const description = buildSeoDescription(
+    post.seo_description,
+    [post.excerpt, post.body],
+    `Read ${post.title} by Manoj Gowda.`,
+  );
   const imageUrl = post.cover_image_url || siteMeta.logoUrl;
 
   return pageMetadata({
@@ -35,7 +40,7 @@ export async function generateMetadata({ params }): Promise<Metadata> {
     publishedTime: post.published_at || undefined,
     modifiedTime: post.updated_at || undefined,
     section: "Technology",
-    keywords: post.tags?.length ? post.tags : undefined,
+    keywords: buildSeoKeywords([post.title, ...(post.tags || [])], `${post.excerpt || ""} ${post.body || ""}`),
     authors: ["Manoj Gowda"],
   });
 }
@@ -45,15 +50,21 @@ export default async function BlogPostPage({ params }) {
   const post = await getPublishedPost(slug);
   if (!post) notFound();
 
+  const description = buildSeoDescription(
+    post.seo_description,
+    [post.excerpt, post.body],
+    `Read ${post.title} by Manoj Gowda.`,
+  );
+  const keywords = buildSeoKeywords([post.title, ...(post.tags || [])], `${post.excerpt || ""} ${post.body || ""}`);
   const jsonLd = generateBlogPostingSchema({
     title: post.title,
-    description: post.seo_description || post.excerpt,
+    description,
     datePublished: post.published_at,
     dateModified: post.updated_at,
     image: post.cover_image_url || siteMeta.logoUrl,
     authorName: "Manoj Gowda",
     url: `${siteMeta.siteUrl}/blog/${post.slug}`,
-    tags: post.tags,
+    tags: keywords,
   });
 
   const breadcrumbs = generateBreadcrumbSchema([

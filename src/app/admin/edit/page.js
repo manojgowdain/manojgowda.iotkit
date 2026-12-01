@@ -32,6 +32,8 @@ export default async function EditContentPage({ searchParams }) {
   const description = kind === "project" ? item?.description : kind === "post" ? item?.body : item?.description;
   const tags = kind === "project" ? item?.technologies : kind === "post" ? item?.tags : item?.skills;
   const imageUrl = kind === "project" ? item?.image_url : kind === "post" ? item?.cover_image_url : item?.organization_logo;
+  const seoTitle = kind === "job" ? item?.metadata?.seo_title : item?.seo_title;
+  const seoDescription = kind === "job" ? item?.metadata?.seo_description : item?.seo_description;
 
   return (
     <main className="admin-main section-wrap">
@@ -125,9 +127,9 @@ export default async function EditContentPage({ searchParams }) {
               <label htmlFor="salary_max">Maximum Salary (₹)</label>
               <input id="salary_max" name="salary_max" type="number" min="0" defaultValue={item?.salary_max || ""} />
               <label className="checkbox-row"><input type="checkbox" name="salary_disclosed" defaultChecked={item?.salary_disclosed || false} /> Disclose Salary Range</label>
-              <label className="checkbox-row"><input type="checkbox" name="is_remote" defaultChecked={item?.is_remote || false} /> Remote Position</label>
               <label className="checkbox-row"><input type="checkbox" name="is_featured" defaultChecked={item?.is_featured || false} /> Feature on the site</label>
               <label className="checkbox-row"><input type="checkbox" name="is_verified" defaultChecked={item?.is_verified || false} /> Verified Organization</label>
+              <label className="checkbox-row"><input type="checkbox" name="is_open" defaultChecked={item ? item.is_open : true} /> Accepting applications</label>
               <label htmlFor="application_url">Application URL</label>
               <input id="application_url" name="application_url" type="url" maxLength={2000} defaultValue={item?.application_url || ""} />
               <label htmlFor="application_email">Application Email</label>
@@ -153,10 +155,11 @@ export default async function EditContentPage({ searchParams }) {
           )}
           <div className="seo-fields">
             <p className="eyebrow">SEARCH & SOCIAL</p>
+            <p className="admin-intro">Leave these fields blank to generate a concise title, description, and relevant keywords from the content.</p>
             <label htmlFor="seo_title">SEO title <span className="label-hint">(optional)</span></label>
-            <input id="seo_title" name="seo_title" maxLength={180} defaultValue={item?.seo_title || ""} />
+            <input id="seo_title" name="seo_title" maxLength={180} defaultValue={seoTitle || ""} />
             <label htmlFor="seo_description">SEO description <span className="label-hint">(optional)</span></label>
-            <textarea id="seo_description" name="seo_description" rows={3} maxLength={320} defaultValue={item?.seo_description || ""} />
+            <textarea id="seo_description" name="seo_description" rows={3} maxLength={320} defaultValue={seoDescription || ""} />
           </div>
           {kind === "job" ? (
             <label className="checkbox-row"><input type="checkbox" name="is_published" defaultChecked={item?.is_published || false} /> Publish this job</label>
